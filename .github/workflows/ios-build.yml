@@ -1,0 +1,25 @@
+name: iOS visual demo build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build iOS device library
+        run: |
+          xcodebuild -scheme CODMVisualDemo \
+            -destination 'generic/platform=iOS' \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: CODMVisualDemo-iOS-build
+          path: build/Build/Products/Release-iphoneos/
+          if-no-files-found: error
