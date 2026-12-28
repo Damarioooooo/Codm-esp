@@ -7,16 +7,12 @@ on:
 
 jobs:
   build-ios:
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-13, macos-14, macos-15, macos-26, macos-latest]
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - name: Show runner and Xcode
         run: |
-          echo "Runner: ${{ matrix.runner }}"
+          echo "Runner: macos-26"
           xcodebuild -version
       - name: Build iOS visual demo library
         run: |
@@ -28,6 +24,6 @@ jobs:
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
-          name: CODMVisualDemo-iOS-build-${{ matrix.runner }}
+          name: CODMVisualDemo-iOS-build-macos-26
           path: build/Build/Products/Release-iphoneos/
           if-no-files-found: error
