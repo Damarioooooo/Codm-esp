@@ -7,10 +7,18 @@ on:
 
 jobs:
   build-ios:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-14, macos-15]
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
-      - name: Build iOS device library
+      - name: Show runner and Xcode
+        run: |
+          echo "Runner: ${{ matrix.runner }}"
+          xcodebuild -version
+      - name: Build iOS visual demo library
         run: |
           xcodebuild -scheme CODMVisualDemo \
             -destination 'generic/platform=iOS' \
@@ -20,6 +28,6 @@ jobs:
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
-          name: CODMVisualDemo-iOS-build
+          name: CODMVisualDemo-iOS-build-${{ matrix.runner }}
           path: build/Build/Products/Release-iphoneos/
           if-no-files-found: error
