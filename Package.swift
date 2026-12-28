@@ -14,7 +14,13 @@ let package = Package(
             name: "ESPVisualOverlay",
             path: "Sources/ESPVisualOverlay",
             publicHeadersPath: "include",
-            cxxSettings: [.headerSearchPath(".")]
+            cxxSettings: [.headerSearchPath(".")],
+            linkerSettings: [
+                .linkedFramework("UIKit"),
+                .linkedFramework("CoreGraphics"),
+                .linkedFramework("Foundation"),
+                .linkedLibrary("objc")
+            ]
         )
     ],
     cxxLanguageStandard: .cxx17
