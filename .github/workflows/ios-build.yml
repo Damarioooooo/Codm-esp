@@ -14,16 +14,22 @@ jobs:
         run: |
           echo "Runner: macos-26"
           xcodebuild -version
-      - name: Build iOS visual demo library
+      - name: Build standalone iOS visual overlay
         run: |
-          xcodebuild -scheme CODMVisualDemo \
+          xcodebuild -scheme ESPVisualOverlay \
             -destination 'generic/platform=iOS' \
             -configuration Release \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO build
-      - name: Upload build output
+      - name: Verify dynamic library product
+        run: |
+          find build/Build/Products/Release-iphoneos -maxdepth 3 \
+            \( -name '*.dylib' -o -name '*.framework' \) -print
+          test -n "$(find build/Build/Products/Release-iphoneos -maxdepth 3 \
+            \( -name '*.dylib' -o -name '*.framework' \) -print -quit)"
+      - name: Upload iOS library build
         uses: actions/upload-artifact@v4
         with:
-          name: CODMVisualDemo-iOS-build-macos-26
+          name: ESPVisualOverlay-iOS-macos-26
           path: build/Build/Products/Release-iphoneos/
           if-no-files-found: error
