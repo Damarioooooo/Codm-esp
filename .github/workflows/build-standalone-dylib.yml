@@ -1,0 +1,60 @@
+name: Build standalone iOS dylib
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "StandalonePlugin/**"
+      - ".github/workflows/build-standalone-dylib.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build arm64 iOS dynamic library
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+          xcrun --sdk iphoneos clang \
+            -arch arm64 \
+            -isysroot "$SDK" \
+            -miphoneos-version-min=15.0 \
+            -dynamiclib \
+            -fvisibility=hidden \
+            -Wl,-install_name,@rpath/libSamplePlugin.dylib \
+            StandalonePlugin/Plugin.c \
+            -o build/libSamplePlugin.dylib
+          file build/libSamplePlugin.dylib
+          xcrun lipo -info build/libSamplePlugin.dylib
+          nm -gU build/libSamplePlugin.dylib | grep -E 'SamplePluginVersion|SamplePluginAdd'
+
+      - name: Package artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p package
+          cp build/libSamplePlugin.dylib package/
+          cat > package/README.txt <<'EOF'
+          Standalone arm64 iOS dynamic library for integration into an app you own.
+          This is not a jailbreak tweak or an injection package. iOS code-signing,
+          app-bundle placement, and app-side loading must be handled by the host app.
+          Exported functions: SamplePluginVersion, SamplePluginAdd.
+          EOF
+          cd package
+          zip -r ../Standalone-iOS-dylib.zip .
+
+      - name: Upload dylib artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Standalone-iOS-dylib
+          path: Standalone-iOS-dylib.zip
+          if-no-files-found: error
