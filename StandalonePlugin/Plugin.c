@@ -16,3 +16,4 @@ int SamplePluginAdd(int left, int right) {
     return left + right;
 }
 
+
