@@ -3,9 +3,6 @@ name: Build standalone iOS dylib
 on:
   push:
     branches: [main]
-    paths:
-      - "StandalonePlugin/**"
-      - ".github/workflows/build-standalone-dylib.yml"
   workflow_dispatch:
 
 permissions:
